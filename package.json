@@ -18,6 +18,8 @@
     "test:preview": "node scripts/test-preview.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "2.0.1",
+    "@vercel/speed-insights": "2.0.0",
     "lucide-react": "1.45.0",
     "next": "16.4.2",
     "nodemailer": "10.2.1",

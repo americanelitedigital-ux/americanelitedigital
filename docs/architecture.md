@@ -15,6 +15,11 @@
 
 There is no database, CMS, state library, animation library or UI kit. Native `<details>` and `<dialog>` replace accordion and modal libraries. The site's own client JavaScript is four small islands: `HeaderNav`, `InquiryForm`, `MotionRuntime` and the route `template.tsx`. v2 added no dependencies.
 
+**Analytics:** Vercel Web Analytics (page views) and Speed Insights (real-user Core Web Vitals), from `@vercel/analytics` and `@vercel/speed-insights`.
+- Both are cookieless. Their scripts load from this origin (`/_vercel/…`), so the CSP needs no change.
+- They're rendered only in builds on Vercel (`VERCEL=1`, set in `layout.tsx`).
+- No data flows until each is **enabled in the Vercel dashboard** (project → Analytics / Speed Insights).
+
 ## Directory map
 
 ```

@@ -71,6 +71,15 @@ The nameservers are `ns1/ns2.dns-parking.com` (Hostinger), so DNS is edited in h
 4. Point `www` at the CNAME Vercel shows (usually `cname.vercel-dns.com`).
 5. **Don't touch** the MX (`mx1/mx2.titan.email`), the SPF TXT record, or any DKIM/DMARC records. Email depends on them.
 
+## Analytics (Vercel)
+
+The code is already in place. In the Vercel project:
+1. Open **Analytics** and click **Enable**.
+2. Open **Speed Insights** and click **Enable**.
+3. Redeploy.
+
+Data appears after the first visits. Both are cookieless. The privacy policy should still mention that anonymous usage and performance statistics are collected.
+
 ## After go-live (first two weeks)
 
 - Submit `https://americanelitedigital.com/sitemap.xml` in Google Search Console, and remove the old `wp-sitemap.xml` (it now redirects).

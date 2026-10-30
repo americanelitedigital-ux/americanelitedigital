@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { MobileCtaBar } from "@/components/layout/MobileCtaBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -38,6 +40,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// Vercel Web Analytics (page views) and Speed Insights (real visitors' Core Web Vitals): cookieless,
+// served from this origin (/_vercel/…), so the CSP needs no change. Only included in builds on Vercel,
+// where VERCEL=1, so local runs and any other host never request the missing endpoints.
+const onVercel = process.env.VERCEL === "1";
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-US" className={`${geist.variable} ${instrumentSerif.variable}`}>
@@ -55,6 +62,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteFooter />
         <MobileCtaBar />
         <MotionRuntime />
+        {onVercel && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
       </body>
     </html>

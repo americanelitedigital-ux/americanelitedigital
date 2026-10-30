@@ -1,5 +1,32 @@
 # Verification report
 
+## 00. Mobile performance re-check and analytics, 2026-10-30
+
+**Why:** the live site measured 62–68 on Lighthouse mobile (three runs), against the 89 recorded in §0.3.
+
+**Finding: the drop came from the measuring machine, not the code.**
+- Lighthouse's `benchmarkIndex` (the host CPU's speed) was 543–654 for those runs, against 1,300–1,500 for the §0.3 runs. The laptop was on battery.
+- Simulated throttling is relative to the host, so a slow host inflates TBT.
+- **Like-for-like check:** the §0.3 commit (`91622e1`) and the current code were built locally and measured **alternately**, three rounds each (Lighthouse 12.3, mobile, simulated):
+
+| Build | Median score | TBT | LCP | FCP | Median benchmarkIndex |
+|---|---|---|---|---|---|
+| `91622e1` (§0.3, then scored 89) | 73 | 449 ms | 4.04 s | 1.83 s | 798 |
+| Current | **74** | **441 ms** | **3.78 s** | 1.84 s | 744 |
+
+No regression. **When comparing runs, compare `benchmarkIndex` first.**
+
+**Tried and reverted: `content-visibility: auto` on `.section`.** The cost on phones is mostly style and layout (about 1.6 s) plus hydration (about 1.1 s), so skipping below-the-fold sections looked promising.
+- **Measured effect** (A/B, three rounds): style and layout fell 10–25%, the first long task fell from about 690 to about 480 ms, and paint fell by about 40%.
+- **But no change in the score:** median 80 against 80, TBT 303 against 317 ms.
+- **And it broke an invariant.** The scroll-reveal runtime has to skip measuring skipped sections, or it forces their layout back. Then, after a fast jump (End key or an anchor link), sections that render a frame later stay `.is-pending` (hidden). `motion.spec.ts` "a fast jump to the bottom and back leaves nothing hidden" caught it, with 39 elements left hidden.
+- **Decision:** not a meaningful gain for the added risk, so it was reverted.
+
+**Added: Vercel Web Analytics and Speed Insights** (`@vercel/analytics` 2.0.1, `@vercel/speed-insights` 2.0.0). Real visitors' Core Web Vitals now settle the mobile question better than lab runs on this laptop.
+- **Where they run:** they're rendered only when `VERCEL=1`, so local builds and other hosts are unaffected.
+- **How they load:** the scripts come from this origin (`/_vercel/…`), so the CSP is unchanged. A `VERCEL=1` build was checked in Chrome: both scripts inject from `/_vercel/…` and there are no CSP violations. Locally they 404, because those endpoints exist only on Vercel.
+- **Tests:** typecheck, lint, 35 unit, **130 e2e** (4 skipped) and **52 preview** tests pass.
+
 ## 0. v3 — "American Elite" (light, logo colours), 2026-10-24
 
 **Environment:** the production build (`npm run build` → `next start`) on the same Windows 11 laptop (4-core i7-8565U), with Chrome 154 and Node 24.15. The machine was shared with other projects' processes, so treat timing as indicative.
